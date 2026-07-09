@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sweet Kawaii · Cozy Weather Window</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --transition-speed: 0.7s; }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            background: transparent;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .card {
+            --bg-card: #FFF0F5;
+            --pink-light: #FFD1DC;
+            --pink-soft: #FFE4E1;
+            --pink-mid: #FFB6C1;
+            --pink-warm: #FF9EBB;
+            --text-dark: #5C3D5A;
+            --text-soft: #B090A0;
+            --text-muted: #C8B0B8;
+            --btn-bg: rgba(255, 183, 197, 0.35);
+            --btn-border: #FFB6C1;
+            --btn-hover-bg: rgba(255, 183, 197, 0.55);
+            --btn-hover-border: #FF9EBB;
+            --btn-shadow: rgba(255, 150, 180, 0.25);
+            --card-shadow-1: rgba(255, 183, 197, 0.5);
+            --card-shadow-2: rgba(255, 215, 222, 0.9);
+            --card-gradient-end: rgba(255, 200, 210, 0.2);
+            --scanline-color: rgba(255, 255, 255, 0.12);
+            --window-bg: #FFF0F5;
+
+            width: 100%;
+            max-width: 380px;
+            min-width: 280px;
+            background: var(--bg-card);
+            border-radius: 24px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 28px var(--card-shadow-1), 0 0 0 2px var(--card-shadow-2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+            z-index: 1;
+            transition: background var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .card.dark-mode {
+            --bg-card: #1E1822;
+            --pink-light: #3D2535;
+            --pink-soft: #2A1D28;
+            --pink-mid: #6B3D5A;
+            --pink-warm: #D4859B;
+            --text-dark: #E8D5E0;
+            --text-soft: #B898A8;
+            --text-muted: #806878;
+            --btn-bg: rgba(180, 130, 160, 0.3);
+            --btn-border: #6B3D5A;
+            --btn-hover-bg: rgba(180, 130, 160, 0.5);
+            --btn-hover-border: #D4859B;
+            --btn-shadow: rgba(0, 0, 0, 0.4);
+            --card-shadow-1: rgba(0, 0, 0, 0.5);
+            --card-shadow-2: rgba(60, 30, 50, 0.6);
+            --card-gradient-end: rgba(0, 0, 0, 0.3);
+            --scanline-color: rgba(255, 255, 255, 0.04);
+            --window-bg: #2A1D25;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, transparent 40%, transparent 60%, var(--card-gradient-end) 100%);
+            pointer-events: none;
+            z-index: 20;
+            transition: background var(--transition-speed) ease;
+        }
+
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 25;
+            background: repeating-linear-gradient(0deg,
+                    var(--scanline-color) 0px,
+                    var(--scanline-color) 1px,
+                    transparent 1px,
+                    transparent 3px);
+            border-radius: 24px;
+            transition: background var(--transition-speed) ease;
+        }
+
+        .content {
+            position: relative;
+            z-index: 14;
+            padding: 16px 18px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .location-title {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            letter-spacing: 0.03em;
+            flex: 1;
+            text-align: left;
+            transition: color var(--transition-speed) ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--btn-border);
+            background: var(--btn-bg);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px var(--btn-shadow);
+            color: var(--text-dark);
+            line-height: 1;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .icon-btn:hover {
+            background: var(--btn-hover-bg);
+            border-color: var(--btn-hover-border);
+            transform: scale(1.05);
+        }
+        .detect-btn {
+            width: auto;
+            border-radius: 20px;
+            padding: 0 12px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 0.7rem;
+            letter-spacing: 0.03em;
+            gap: 4px;
+        }
+
+        /* Weather Window */
+        .window-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid var(--pink-light);
+            box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: border-color var(--transition-speed) ease;
+        }
+        .card.dark-mode .window-frame {
+            border-color: #6B3D5A;
+            box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        #weatherCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            background: var(--window-bg);
+        }
+
+        /* Weather Info */
+        .weather-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .temperature {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+            text-shadow: 2px 2px 0 rgba(255, 183, 197, 0.5);
+            transition: color var(--transition-speed) ease;
+        }
+        .description {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-soft);
+            letter-spacing: 0.04em;
+            transition: color var(--transition-speed) ease;
+        }
+        .details-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+            transition: color var(--transition-speed) ease;
+        }
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Controls */
+        .controls-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pill-btn {
+            background: var(--btn-bg);
+            border: 2px solid var(--btn-border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.04em;
+            box-shadow: 0 2px 6px var(--btn-shadow);
+            line-height: 1.2;
+        }
+        .pill-btn:hover {
+            background: var(--btn-hover-bg);
+            border-color: var(--btn-hover-border);
+            transform: translateY(-1px);
+        }
+
+        /* Floating hearts */
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+            overflow: hidden;
+        }
+        .floating-heart {
+            position: absolute;
+            font-size: 12px;
+            animation: floatHeart 5s linear forwards;
+            opacity: 0;
+        }
+        @keyframes floatHeart {
+            0% { transform: translateY(100%) scale(0.4); opacity: 0; }
+            10% { opacity: 0.8; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(-120%) scale(1.1); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .floating-heart { animation: none; display: none; }
+        }
+        @media (max-width: 340px) {
+            .temperature { font-size: 2rem; }
+            .icon-btn { width: 28px; height: 28px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="mainCard">
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="hearts-container" id="heartsContainer" aria-hidden="true"></div>
+
+        <div class="content">
+            <div class="toolbar">
+                <div class="location-title" id="locationTitle">📍 Detecting…</div>
+                <button class="icon-btn detect-btn" id="locationBtn" title="Refresh location">📍 Detect</button>
+                <button class="icon-btn" id="modeToggle" title="Switch dark/light mode">🌙</button>
+            </div>
+
+            <div class="window-frame">
+                <canvas id="weatherCanvas" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="weather-info">
+                <div class="temperature" id="tempDisplay">--°</div>
+                <div class="description" id="descDisplay">Loading…</div>
+                <div class="details-row">
+                    <span class="detail-item">💧 <span id="humidityDisplay">--%</span></span>
+                    <span class="detail-item">🌬️ <span id="windDisplay">-- km/h</span></span>
+                    <span class="detail-item">🧥 <span id="feelsLikeDisplay">--°</span></span>
+                </div>
+            </div>
+
+            <div class="controls-row">
+                <button class="pill-btn" id="unitToggle" title="Switch °C / °F">°C / °F</button>
+                <button class="pill-btn" id="refreshBtn" title="Refresh weather">🔄 Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ── State ──────────────────────────────
+            let isDarkMode = false;
+            let useImperial = false;
+            let currentWeatherData = null;
+            let userLat = 40.7128;  // Default NY
+            let userLon = -74.006;
+            let currentLocationName = 'Detecting…';
+
+            const card = document.getElementById('mainCard');
+            const modeToggle = document.getElementById('modeToggle');
+            const locationBtn = document.getElementById('locationBtn');
+            const locationTitle = document.getElementById('locationTitle');
+            const unitToggle = document.getElementById('unitToggle');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const canvas = document.getElementById('weatherCanvas');
+            const ctx = canvas.getContext('2d');
+            const tempDisplay = document.getElementById('tempDisplay');
+            const descDisplay = document.getElementById('descDisplay');
+            const humidityDisplay = document.getElementById('humidityDisplay');
+            const windDisplay = document.getElementById('windDisplay');
+            const feelsLikeDisplay = document.getElementById('feelsLikeDisplay');
+
+            // ── Floating Hearts ────────────────────
+            const heartsContainer = document.getElementById('heartsContainer');
+            const lightHearts = ['♥', '♡', '❤', '🩷', '🌸'];
+            const darkHearts = ['⭐', '🌙', '✨', '💫', '🕯️'];
+            function createHeart() {
+                const heart = document.createElement('span');
+                heart.className = 'floating-heart';
+                const symbols = isDarkMode ? darkHearts : lightHearts;
+                heart.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.left = Math.random() * 90 + '%';
+                heart.style.animationDuration = (4 + Math.random() * 6) + 's';
+                heart.style.fontSize = (10 + Math.random() * 10) + 'px';
+                heartsContainer.appendChild(heart);
+                heart.addEventListener('animationend', () => heart.remove());
+            }
+            setInterval(() => {
+                if (document.querySelectorAll('.floating-heart').length < 5) createHeart();
+            }, 1000);
+
+            // ── Dark Mode Toggle ───────────────────
+            function applyDarkMode(dark) {
+                isDarkMode = dark;
+                card.classList.toggle('dark-mode', dark);
+                modeToggle.textContent = dark ? '☀️' : '🌙';
+                drawWindowScene();
+            }
+            modeToggle.addEventListener('click', () => applyDarkMode(!isDarkMode));
+
+            // ── Reverse Geocoding (GPS) ────────────
+            async function reverseGeocode(lat, lon) {
+                try {
+                    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1&accept-language=en`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data && data.address) {
+                        const city = data.address.city || data.address.town || data.address.village || data.address.hamlet || data.address.county || '';
+                        const country = data.address.country || '';
+                        const countryCode = data.address.country_code ? data.address.country_code.toUpperCase() : '';
+                        const displayCountry = countryCode || country;
+                        if (city && displayCountry) return `${city}, ${displayCountry}`;
+                        if (city) return city;
+                        if (displayCountry) return displayCountry;
+                    }
+                    return null;
+                } catch (e) {
+                    console.error('Reverse geocoding error:', e);
+                    return null;
+                }
+            }
+
+            // ── IP Geolocation Fallback ────────────
+            async function fetchLocationByIP() {
+                try {
+                    const res = await fetch('https://ipapi.co/json/');
+                    const data = await res.json();
+                    if (data && data.city && data.country_code) {
+                        return {
+                            lat: data.latitude,
+                            lon: data.longitude,
+                            name: `${data.city}, ${data.country_code.toUpperCase()}`
+                        };
+                    }
+                    return null;
+                } catch (e) {
+                    console.error('IP geolocation error:', e);
+                    return null;
+                }
+            }
+
+            // ── Weather Fetching ────────────────────
+            async function fetchWeather(lat, lon) {
+                try {
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=relativehumidity_2m&timezone=auto`;
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    const current = data.current_weather;
+                    const humidity = data.hourly?.relativehumidity_2m?.[0] ?? 50;
+                    return {
+                        temp: current.temperature,
+                        feelsLike: current.temperature,
+                        humidity: humidity,
+                        windSpeed: current.windspeed,
+                        weatherCode: current.weathercode,
+                        isDay: current.is_day === 1,
+                        description: getWeatherDescription(current.weathercode)
+                    };
+                } catch (e) {
+                    console.error('Weather fetch failed:', e);
+                    return null;
+                }
+            }
+
+            function getWeatherDescription(code) {
+                const descriptions = {
+                    0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+                    45: 'Foggy', 48: 'Depositing rime fog',
+                    51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+                    61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain',
+                    71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow',
+                    77: 'Snow grains',
+                    80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+                    85: 'Slight snow showers', 86: 'Heavy snow showers',
+                    95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+                };
+                return descriptions[code] || 'Unknown';
+            }
+
+            function getWeatherEmoji(code, isDay) {
+                if (code === 0 || code === 1) return isDay ? '☀️' : '🌙';
+                if (code === 2) return isDay ? '⛅' : '🌙☁️';
+                if (code === 3) return '☁️';
+                if (code >= 45 && code <= 48) return '🌫️';
+                if (code >= 51 && code <= 55) return '🌧️';
+                if (code >= 61 && code <= 65) return '🌧️';
+                if (code >= 71 && code <= 77) return '❄️';
+                if (code >= 80 && code <= 82) return '🌦️';
+                if (code >= 85 && code <= 86) return '🌨️';
+                if (code >= 95) return '⛈️';
+                return '🌈';
+            }
+
+            function updateUI(data) {
+                if (!data) {
+                    tempDisplay.textContent = '--°';
+                    descDisplay.textContent = 'No data';
+                    humidityDisplay.textContent = '--%';
+                    windDisplay.textContent = '--';
+                    feelsLikeDisplay.textContent = '--°';
+                    return;
+                }
+                const temp = useImperial ? Math.round(data.temp * 9/5 + 32) : Math.round(data.temp);
+                const feelsLike = useImperial ? Math.round(data.feelsLike * 9/5 + 32) : Math.round(data.feelsLike);
+                const wind = useImperial ? Math.round(data.windSpeed * 0.621371) : Math.round(data.windSpeed);
+                const windUnit = useImperial ? 'mph' : 'km/h';
+                tempDisplay.textContent = `${temp}°${useImperial ? 'F' : 'C'}`;
+                descDisplay.textContent = `${getWeatherEmoji(data.weatherCode, data.isDay)} ${data.description}`;
+                humidityDisplay.textContent = `${data.humidity}%`;
+                windDisplay.textContent = `${wind} ${windUnit}`;
+                feelsLikeDisplay.textContent = `${feelsLike}°${useImperial ? 'F' : 'C'}`;
+            }
+
+            // ── Pixel Canvas Drawing ────────────────
+            function drawDefaultScene() {
+                const w = canvas.width = canvas.clientWidth || 300;
+                const h = canvas.height = canvas.clientHeight || 300;
+                ctx.clearRect(0, 0, w, h);
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                grad.addColorStop(0, '#FFE4F0');
+                grad.addColorStop(0.5, '#FFD1DC');
+                grad.addColorStop(1, '#FFF0F5');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                ctx.fillStyle = '#FFF9C4';
+                ctx.fillRect(w*0.75-8, h*0.2-8, 16, 16);
+                ctx.fillStyle = '#FFE082';
+                ctx.fillRect(w*0.75-4, h*0.2-4, 8, 8);
+            }
+
+            function drawWindowScene() {
+                if (!canvas) return;
+                const w = canvas.width = canvas.clientWidth || 300;
+                const h = canvas.height = canvas.clientHeight || 300;
+                ctx.clearRect(0, 0, w, h);
+                if (!currentWeatherData) {
+                    drawDefaultScene();
+                    return;
+                }
+                const { weatherCode, isDay } = currentWeatherData;
+                const dark = isDarkMode;
+                const grad = ctx.createLinearGradient(0, 0, 0, h);
+                if (isDay) {
+                    if (dark) {
+                        grad.addColorStop(0, '#1A1530');
+                        grad.addColorStop(0.5, '#2A1D35');
+                        grad.addColorStop(1, '#3D2A3A');
+                    } else {
+                        grad.addColorStop(0, '#FFE4F0');
+                        grad.addColorStop(0.5, '#FFD1DC');
+                        grad.addColorStop(1, '#FFF0F5');
+                    }
+                } else {
+                    if (dark) {
+                        grad.addColorStop(0, '#0D0A12');
+                        grad.addColorStop(0.5, '#1A1420');
+                        grad.addColorStop(1, '#1E1822');
+                    } else {
+                        grad.addColorStop(0, '#C8A2C8');
+                        grad.addColorStop(0.5, '#D4A5C9');
+                        grad.addColorStop(1, '#E0C0D8');
+                    }
+                }
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                const groundY = h * 0.7;
+                ctx.fillStyle = dark ? '#3D2A3A' : '#D1C4E9';
+                ctx.fillRect(0, groundY, w, h - groundY);
+                ctx.fillStyle = dark ? '#4A3D5A' : '#C8B0C0';
+                for (let i = 0; i < w; i += 12) ctx.fillRect(i, groundY - 4, 6, 8);
+
+                const celestialX = w * 0.75, celestialY = h * 0.2;
+                if (isDay && weatherCode <= 3) {
+                    ctx.fillStyle = dark ? '#FFF9C4' : '#FFF9C4';
+                    ctx.fillRect(celestialX-8, celestialY-8, 16, 16);
+                    ctx.fillStyle = dark ? '#FFE082' : '#FFE082';
+                    ctx.fillRect(celestialX-4, celestialY-4, 8, 8);
+                } else if (!isDay) {
+                    ctx.fillStyle = dark ? '#FFF5E8' : '#FFF5E8';
+                    ctx.fillRect(celestialX-10, celestialY-10, 20, 20);
+                    ctx.fillStyle = dark ? '#FFECD0' : '#FFECD0';
+                    ctx.fillRect(celestialX-7, celestialY-7, 14, 14);
+                }
+
+                function drawCloud(cx, cy, scale) {
+                    ctx.fillStyle = isDay ? (dark ? 'rgba(200,180,210,0.5)' : '#FFFFFF') : (dark ? 'rgba(40,30,50,0.6)' : 'rgba(255,255,255,0.7)');
+                    ctx.globalAlpha = 0.8;
+                    ctx.fillRect(cx, cy, 20*scale, 8*scale);
+                    ctx.fillRect(cx+8*scale, cy-6*scale, 18*scale, 10*scale);
+                    ctx.fillRect(cx+24*scale, cy+2*scale, 14*scale, 6*scale);
+                    ctx.globalAlpha = 1;
+                }
+                if (weatherCode <= 2 || weatherCode >= 45) {
+                    drawCloud(w*0.1, h*0.5, 0.7);
+                    drawCloud(w*0.6, h*0.4, 0.6);
+                }
+                if (weatherCode >= 3) {
+                    drawCloud(w*0.2, h*0.3, 0.8);
+                    drawCloud(w*0.7, h*0.25, 0.7);
+                    drawCloud(w*0.4, h*0.5, 0.6);
+                }
+
+                if (weatherCode >= 51 && weatherCode <= 65 || weatherCode >= 80 && weatherCode <= 82) {
+                    ctx.fillStyle = dark ? 'rgba(150,180,220,0.6)' : 'rgba(100,150,220,0.6)';
+                    for (let i = 0; i < 30; i++) {
+                        const rx = (Math.random() * w * 1.2) % w;
+                        const ry = (Math.random() * h * 1.2) % h;
+                        ctx.fillRect(rx, ry, 1, 8);
+                    }
+                } else if (weatherCode >= 71 && weatherCode <= 77 || weatherCode >= 85 && weatherCode <= 86) {
+                    ctx.fillStyle = dark ? 'rgba(220,220,240,0.8)' : 'rgba(255,255,255,0.9)';
+                    for (let i = 0; i < 40; i++) {
+                        const sx = (Math.random() * w * 1.2) % w;
+                        const sy = (Math.random() * h * 1.2) % h;
+                        ctx.fillRect(sx, sy, 3, 3);
+                    }
+                }
+                drawMascot(w * 0.5, groundY - 20, weatherCode);
+            }
+
+            function drawMascot(cx, cy, weatherCode) {
+                const size = 4;
+                const girlPixels = [
+                    '.......##......',
+                    '.....##.##.....',
+                    '....##..##.....',
+                    '....#.#.#.#....',
+                    '....#.#.#.#....',
+                    '....##..##.....',
+                    '.....#..#......',
+                    '....######.....',
+                    '.....####......',
+                    '......##.......',
+                ];
+                ctx.fillStyle = '#FFB7C5';
+                for (let row = 0; row < girlPixels.length; row++) {
+                    for (let col = 0; col < girlPixels[row].length; col++) {
+                        if (girlPixels[row][col] === '#') ctx.fillRect(cx + col * size, cy + row * size, size, size);
+                    }
+                }
+                if (weatherCode >= 51 && weatherCode <= 65 || weatherCode >= 80 && weatherCode <= 82) {
+                    ctx.fillStyle = '#FF9EBB';
+                    ctx.fillRect(cx + 20, cy - 15, 20, 6);
+                    ctx.fillRect(cx + 18, cy - 9, 24, 4);
+                }
+            }
+
+            // ── Update location & title ──────────────
+            async function setLocation(lat, lon, name = null) {
+                userLat = lat;
+                userLon = lon;
+                if (name) {
+                    currentLocationName = name;
+                } else {
+                    const reverseName = await reverseGeocode(lat, lon);
+                    currentLocationName = reverseName || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+                }
+                locationTitle.textContent = `📍 ${currentLocationName}`;
+                localStorage.setItem('weather_lat', lat);
+                localStorage.setItem('weather_lon', lon);
+            }
+
+            async function refreshWeather() {
+                const data = await fetchWeather(userLat, userLon);
+                currentWeatherData = data;
+                updateUI(data);
+                drawWindowScene();
+            }
+
+            // ── Detect Location (GPS → IP) ──────────
+            async function detectLocation() {
+                // Try GPS first (only if in a secure context)
+                if (navigator.geolocation && window.isSecureContext) {
+                    try {
+                        const position = await new Promise((resolve, reject) => {
+                            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+                        });
+                        await setLocation(position.coords.latitude, position.coords.longitude);
+                        await refreshWeather();
+                        return;
+                    } catch (e) {
+                        console.log('GPS not available, falling back to IP.');
+                    }
+                }
+                const ipLocation = await fetchLocationByIP();
+                if (ipLocation) {
+                    await setLocation(ipLocation.lat, ipLocation.lon, ipLocation.name);
+                    await refreshWeather();
+                } else {
+                    refreshWeather();
+                }
+            }
+
+            // ── Init ──────────────────────────────
+            const savedLat = localStorage.getItem('weather_lat');
+            const savedLon = localStorage.getItem('weather_lon');
+            if (savedLat && savedLon) {
+                userLat = parseFloat(savedLat);
+                userLon = parseFloat(savedLon);
+                reverseGeocode(userLat, userLon).then(name => {
+                    if (name) {
+                        currentLocationName = name;
+                        locationTitle.textContent = `📍 ${name}`;
+                    } else {
+                        locationTitle.textContent = `📍 ${userLat.toFixed(1)}, ${userLon.toFixed(1)}`;
+                    }
+                });
+                refreshWeather();
+            } else {
+                // Fallback to IP geolocation on first load
+                detectLocation();
+            }
+
+            locationBtn.addEventListener('click', detectLocation);
+            unitToggle.addEventListener('click', () => { useImperial = !useImperial; updateUI(currentWeatherData); });
+            refreshBtn.addEventListener('click', refreshWeather);
+            drawDefaultScene();
+        })();
+    </script>
+</body>
+</html>
